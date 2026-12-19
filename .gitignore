@@ -1,0 +1,26 @@
+# Build artifacts
+build/
+android-src/assets/index.html.bak
+
+# Signing key — keep private; never commit to GitHub
+keys/
+
+# Test screenshots
+test-shots/
+
+# Older APKs (keep only the latest release when publishing)
+PersonalHRMS-v1.0.apk
+PersonalHRMS-v1.1.apk
+PersonalHRMS-v1.2.apk
+PersonalHRMS-v1.3.apk
+PersonalHRMS-v1.4.apk
+PersonalHRMS-v1.5.apk
+PersonalHRMS-v1.6.apk
+PersonalHRMS-v1.7.apk
+PersonalHRMS-v1.8.apk
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
