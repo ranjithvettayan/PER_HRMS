@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Personal HRMS</string>
+    <string name="lock_title">Personal HRMS is locked</string>
+    <string name="lock_subtitle">Unlock with your phone PIN, pattern, fingerprint or face</string>
+</resources>

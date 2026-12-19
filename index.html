@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Personal HRMS</title>
+<style>
+/* ============================================================
+   Astryx design language (meta/astryx) — neutral theme tokens
+   Applied as CSS custom properties; data & logic untouched.
+   ============================================================ */
+:root{
+  /* --color-* (Astryx semantic colors, light values) */
+  --color-accent:#0064E0;
+  --color-accent-muted:#0082FB33;
+  --color-on-accent:#FFFFFF;
+  --color-background-surface:#FFFFFF;
+  --color-background-body:#F1F4F7;
+  --color-text-primary:#0A1317;
+  --color-text-secondary:#4E606F;
+  --color-text-disabled:#A4B0BC;
+  --color-text-accent:#0064E0;
+  --color-border:#E5E7EB;
+  --color-overlay-hover:#0536590C;
+  --color-positive:#0F7B45;
+  --color-warning:#B45309;
+  --color-negative:#C4320A;
+  /* --spacing-* */
+  --spacing-1:4px;--spacing-2:8px;--spacing-3:12px;--spacing-4:16px;--spacing-5:20px;--spacing-6:24px;
+  /* --radius-* */
+  --radius-inner:4px;--radius-element:8px;--radius-container:12px;--radius-full:9999px;
+  /* --elevation-* / --shadow-* */
+  --shadow-low:0 1px 2px rgba(10,19,23,.05),0 1px 3px rgba(10,19,23,.04);
+  --shadow-med:0 4px 14px rgba(10,19,23,.08);
+  --shadow-high:0 12px 32px rgba(10,19,23,.12);
+  /* --transition-* */
+  --duration-fast:.15s;--duration-normal:.2s;
+  /* --typography-* */
+  --font-family-body:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-family-code:ui-monospace,Menlo,Consolas,monospace;
+
+  /* Legacy aliases → Astryx tokens (keeps existing rules working) */
+  --brand:#0A1317;--brand2:#151F26;--accent:#0064E0;
+  --ok:#0F7B45;--warn:#B45309;--bad:#C4320A;
+  --bg:var(--color-background-body);--card:var(--color-background-surface);
+  --line:var(--color-border);--ink:var(--color-text-primary);
+  --mut:var(--color-text-secondary);--sub:var(--color-text-disabled);
+  --r:var(--radius-container);--sh:var(--shadow-low);
+
+  /* System bar insets: native app injects these; env() as fallback for browsers */
+  --sys-nav-bottom:0px;
+  --sys-nav-top:0px;
+  --sys-nav-left:0px;
+  --sys-nav-right:0px;
+  --safe-b:max(env(safe-area-inset-bottom, 0px), var(--sys-nav-bottom));
+  --safe-t:max(env(safe-area-inset-top, 0px), var(--sys-nav-top));
+  --safe-l:max(env(safe-area-inset-left, 0px), var(--sys-nav-left));
+  --safe-r:max(env(safe-area-inset-right, 0px), var(--sys-nav-right));
+  --nav-h:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;overscroll-behavior-y:none}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;
+  padding-bottom:calc(var(--nav-h) + var(--safe-b) + 12px);
+  padding-left:var(--safe-l);
+  padding-right:var(--safe-r);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit;font-size:inherit}
+.hidden{display:none!important}
+.mut{color:var(--mut);font-size:13.5px}
+code{background:#EEF2F7;padding:2px 6px;border-radius:5px;font-size:12.5px}
+
+/* ===== Top bar (Astryx: surface white, ink text, accent details) ===== */
+.top{
+  position:sticky;top:0;z-index:40;
+  background:var(--color-background-surface);
+  color:var(--color-text-primary);
+  padding:14px 16px;
+  padding-top:calc(14px + var(--safe-t));
+  border-bottom:1px solid var(--color-border);
+  box-shadow:var(--shadow-low);
+  transform:translateZ(0);will-change:transform;
+}
+.top-in{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{
+  width:38px;height:38px;border-radius:var(--radius-element);flex:none;
+  background:var(--color-accent);
+  display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--color-on-accent);
+}
+.brand h1{margin:0;font-size:16.5px;font-weight:700;letter-spacing:-.01em;color:var(--color-text-primary)}
+.brand p{margin:1px 0 0;font-size:10.5px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.lockpill{
+  font-size:11px;font-weight:750;padding:6px 12px;border-radius:var(--radius-full);
+  background:var(--color-background-body);border:1px solid var(--color-border);color:var(--color-text-secondary);
+}
+.lockpill.on{background:var(--color-positive);border-color:var(--color-positive);color:#fff}
+
+/* ===== Bottom nav (Astryx: surface, pill active state) ===== */
+.bnav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:var(--color-background-surface);
+  border-top:1px solid var(--color-border);
+  display:flex;
+  padding:6px 6px calc(6px + var(--safe-b));
+  min-height:calc(var(--nav-h) + var(--safe-b));
+  box-shadow:0 -4px 16px rgba(10,19,23,.06);
+  transform:translateZ(0);
+  will-change:transform;
+  -webkit-backface-visibility:hidden;
+  backface-visibility:hidden;
+}
+.bnav button{
+  flex:1;background:none;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--color-text-secondary);font-size:10.5px;font-weight:700;
+  padding:7px 2px 5px;border-radius:var(--radius-element);
+  transition:color var(--duration-fast),background var(--duration-fast);
+}
+.bnav button.active{color:var(--color-text-accent);background:var(--color-accent-muted)}
+.bnav button:active{transform:scale(.95)}
+.bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Main ===== */
+main{max-width:640px;margin:0 auto;padding:16px 14px 24px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;margin-bottom:14px;box-shadow:var(--sh);
+}
+.card h2{margin:0 0 3px;font-size:17px;font-weight:750}
+.card h3{margin:0 0 4px;font-size:15px;font-weight:700}
+.lead{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.mt{margin-top:12px}
+.grid{display:grid;gap:11px}
+.g2{grid-template-columns:1fr 1fr}
+.g4{grid-template-columns:1fr 1fr}
+@media(min-width:560px){.g4{grid-template-columns:repeat(4,1fr)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+
+/* Stats (Astryx: accent top bar per semantic color) */
+.stat{
+  background:var(--color-background-surface);
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-container);
+  padding:15px 16px 14px;box-shadow:var(--shadow-low);position:relative;overflow:hidden;
+}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--color-accent)}
+.stat.b::after{background:var(--color-warning)}
+.stat.g::after{background:var(--color-positive)}
+.stat.p::after{background:#7C3AED}
+.stat b{display:block;font-size:24px;font-weight:750;letter-spacing:-.02em;line-height:1.25;color:var(--color-text-primary);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--color-text-secondary);font-weight:650}
+
+/* Buttons (Astryx: pill radius, ink primary, accent secondary) */
+.btn{
+  border:0;border-radius:var(--radius-full);padding:10px 18px;cursor:pointer;
+  font-weight:650;font-size:14px;
+  transition:background var(--duration-fast),transform var(--duration-fast),box-shadow var(--duration-fast);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:var(--shadow-low)}
+.btn.primary:hover{box-shadow:var(--shadow-med)}
+.btn.green{background:var(--color-positive);color:#fff}
+.btn.ghost{background:var(--color-background-surface);color:var(--color-text-primary);border:1px solid var(--color-border)}
+.btn.ghost:hover{border-color:var(--color-accent);color:var(--color-text-accent);background:var(--color-accent-muted)}
+.btn.danger{background:#FFF1ED;color:var(--color-negative);border:1px solid #F6C7B8}
+.btn.sm{padding:7px 14px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;pointer-events:none}
+
+/* Forms (Astryx: element radius, accent focus ring) */
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--color-text-secondary);margin:11px 0 5px}
+input.f,select.f{
+  width:100%;padding:11px 13px;border:1px solid var(--color-border);
+  border-radius:var(--radius-element);
+  background:var(--color-background-surface);
+  font-size:14.5px;color:var(--color-text-primary);outline:none;
+  transition:border-color var(--duration-fast),box-shadow var(--duration-fast);
+}
+input.f:focus,select.f:focus{border-color:var(--color-accent);box-shadow:0 0 0 3px var(--color-accent-muted)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:480px){.fgrid{grid-template-columns:1fr}}
+
+/* Tables (Astryx) */
+.tw{overflow-x:auto;border:1px solid var(--color-border);border-radius:var(--radius-container);background:var(--color-background-surface);box-shadow:var(--shadow-low)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{
+  text-align:left;padding:11px 13px;font-size:11px;font-weight:750;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-secondary);
+  background:var(--color-background-body);border-bottom:1px solid var(--color-border);white-space:nowrap;
+}
+td{padding:12px 13px;border-bottom:1px solid var(--color-border);vertical-align:middle;color:var(--color-text-primary)}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--color-overlay-hover)}
+.empty{padding:36px 18px;text-align:center;color:var(--sub);font-size:14px}
+.empty b{display:block;color:var(--mut);font-size:15px;margin-bottom:5px}
+.empty .btn{margin-top:14px}
+
+/* Pills */
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:750}
+.pill.ok{background:#DCFCE7;color:#15803D}
+.pill.warn{background:#FEF3C7;color:#B45309}
+.pill.info{background:#DBEAFE;color:#1D4ED8}
+.pill.mut{background:#F1F5F9;color:#475569}
+
+/* Alerts */
+.alert{border-radius:12px;padding:13px 15px;font-size:13.5px;border:1.5px solid}
+.alert.blue{background:#EFF6FF;border-color:#BFDBFE;color:#1E40AF}
+.alert.green{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+
+/* Segments */
+.segs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.segs button{
+  border:1.5px solid var(--line);background:#fff;padding:8px 13px;border-radius:11px;
+  cursor:pointer;font-weight:700;font-size:13px;color:var(--mut);transition:.15s;
+}
+.segs button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* Formula */
+.fbox{
+  background:#0F172A;color:#E2E8F0;border-radius:10px;padding:11px 13px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-x:auto;
+}
+.fitem{border:1.5px solid var(--line);border-radius:13px;padding:13px;margin-bottom:9px;background:#fff}
+.fitem .fh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.fitem .fh b{font-size:14.5px}
+
+/* Payslip */
+.slip{border:1.5px solid var(--brand);border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(15,42,77,.12);background:#fff}
+.slip-h{background:linear-gradient(135deg,#0F2A4D,#1E4E8C);color:#fff;padding:18px 20px}
+.slip-h h2{margin:0;font-size:19px;font-weight:800;letter-spacing:.4px}
+.slip-h p{margin:4px 0 0;font-size:12.5px;color:#A8C4E8}
+.slip-b{padding:18px 20px}
+.slip-b h4{margin:0 0 9px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.slip table td{padding:7px 0;border-bottom:1px dashed #E2E8F0}
+.slip table tr:last-child td{border-bottom:0}
+.slip .tot td{font-weight:800;border-top:2px solid var(--ink);padding-top:10px}
+.slip .net{
+  margin-top:12px;padding:15px;border-radius:12px;text-align:center;
+  background:linear-gradient(135deg,#0F2A4D,#1E4E8C);color:#fff;
+}
+.slip .net small{display:block;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:#A8C4E8;font-weight:750}
+.slip .net b{font-size:26px;font-weight:800;letter-spacing:-.5px}
+
+/* Master list chips */
+.chips-edit{display:flex;flex-wrap:wrap;gap:8px}
+.chip-edit{
+  display:inline-flex;align-items:center;gap:7px;
+  background:#EFF6FF;border:1.5px solid #BFDBFE;color:#1E40AF;
+  padding:7px 8px 7px 13px;border-radius:999px;font-size:13.5px;font-weight:650;
+}
+.chip-edit button{
+  border:0;background:#DBEAFE;color:#1D4ED8;width:22px;height:22px;
+  border-radius:50%;cursor:pointer;font-weight:800;font-size:13px;line-height:1;
+  display:grid;place-items:center;padding:0;
+}
+.chip-edit button:hover{background:#1D4ED8;color:#fff}
+.chip-edit .cnt{background:#1D4ED8;color:#fff;font-size:11px;padding:1px 7px;border-radius:999px;font-weight:750}
+
+/* Settings switch */
+.swrow{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:15px;border:1.5px solid var(--line);border-radius:13px;background:#fff;
+}
+.swrow .info b{display:block;font-size:14.5px;margin-bottom:2px}
+.swrow .info span{font-size:12.5px;color:var(--mut);line-height:1.45}
+.sw{position:relative;width:50px;height:29px;flex:none;cursor:pointer}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw .track{position:absolute;inset:0;background:#CBD5E1;border-radius:999px;transition:.2s}
+.sw .track::after{
+  content:'';position:absolute;top:3px;left:3px;width:23px;height:23px;
+  background:#fff;border-radius:50%;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.sw input:checked+.track{background:var(--ok)}
+.sw input:checked+.track::after{transform:translateX(21px)}
+
+/* Menu list (More) */
+.menu{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.menu button{
+  width:100%;display:flex;align-items:center;gap:13px;padding:16px 17px;
+  background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;
+  font-size:15px;font-weight:650;color:var(--ink);text-align:left;transition:.15s;
+}
+.menu button:last-child{border-bottom:0}
+.menu button:active{background:#F8FAFC;transform:scale(.99)}
+.menu button:last-child{border-bottom:0}
+.menu button:active{background:#F8FAFC}
+.menu .mi{
+  width:38px;height:38px;border-radius:11px;flex:none;
+  display:grid;place-items:center;font-size:17px;background:#EFF6FF;
+}
+.menu .md{flex:1;min-width:0}
+.menu .md span{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin-top:1px}
+.menu .arr{color:var(--sub);font-size:18px}
+.back{
+  display:inline-flex;align-items:center;gap:6px;background:none;border:0;
+  color:var(--accent);font-weight:700;font-size:14px;cursor:pointer;padding:4px 0 12px;
+}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 16px);
+  transform:translateX(-50%) translateY(60px);
+  background:#0F172A;color:#fff;padding:12px 20px;border-radius:999px;
+  font-weight:650;font-size:13.5px;z-index:200;opacity:0;transition:.25s;
+  box-shadow:0 12px 36px rgba(0,0,0,.3);pointer-events:none;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{padding:6px 16px 12px;text-align:center;color:var(--sub);font-size:11.5px}
+
+/* ===== Walkthrough ===== */
+#walk{
+  position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;
+  background:linear-gradient(165deg,#0F2A4D 0%,#16385F 45%,#1E4E8C 100%);color:#fff;
+}
+#walk .wmid{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 28px;text-align:center;max-width:440px;margin:0 auto;
+}
+#walk .wicon{
+  width:92px;height:92px;border-radius:26px;margin-bottom:26px;
+  background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);
+  display:grid;place-items:center;font-size:42px;box-shadow:0 16px 48px rgba(0,0,0,.25);
+}
+#walk h2{margin:0 0 11px;font-size:25px;font-weight:800;letter-spacing:-.4px;line-height:1.25}
+#walk p{margin:0;font-size:15px;color:#C8DCF8;line-height:1.6}
+#walk .wfeat{margin-top:24px;width:100%;display:flex;flex-direction:column;gap:9px;text-align:left}
+#walk .wfeat div{
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);
+  border-radius:13px;padding:12px 15px;font-size:13.5px;font-weight:600;
+  display:flex;align-items:center;gap:11px;color:#E8F1FD;
+}
+#walk .wfeat .ic{
+  width:30px;height:30px;border-radius:9px;background:rgba(59,130,246,.45);
+  display:grid;place-items:center;font-size:15px;flex:none;
+}
+#walk .wbot{padding:18px 28px 34px;max-width:440px;margin:0 auto;width:100%}
+#walk .wdots{display:flex;gap:7px;justify-content:center;margin-bottom:18px}
+#walk .wdots i{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.3);transition:.2s}
+#walk .wdots i.on{background:#fff;width:22px}
+#walk .wbtns{display:flex;gap:10px}
+#walk .wbtns .btn{flex:1;padding:14px;font-size:15px}
+#walk .wskip{background:transparent;border:1.5px solid rgba(255,255,255,.35);color:#C8DCF8}
+#walk .wnext{background:#fff;color:#0F2A4D}
+#walk .wstart{background:#3B82F6;color:#fff;box-shadow:0 8px 24px rgba(59,130,246,.45)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo">HR</div>
+      <div>
+        <h1>Personal HRMS</h1>
+        <p>Payroll · People · Compliance</p>
+      </div>
+    </div>
+    <span class="lockpill" id="lockPill">Lock off</span>
+  </div>
+</header>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav">
+  <button data-tab="dashboard" class="active" type="button">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+    <span>Home</span>
+  </button>
+  <button data-tab="employees" type="button">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.8.3 5 2.3 5 5.5"/></svg>
+    <span>People</span>
+  </button>
+  <button data-tab="payroll" type="button">
+    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>
+    <span>Payroll</span>
+  </button>
+  <button data-tab="calendar" type="button">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg>
+    <span>Calendar</span>
+  </button>
+  <button data-tab="more" type="button">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="tab-dashboard">
+  <div class="grid g4">
+    <div class="stat"><b id="sEmp">0</b><span>Employees</span></div>
+    <div class="stat g"><b id="sNet">₹0</b><span>Net payroll</span></div>
+    <div class="stat b"><b id="sBday">0</b><span>Birthdays</span></div>
+    <div class="stat p"><b id="sComp">0</b><span>Compliance due</span></div>
+  </div>
+
+  <div class="card mt" id="welcomeCard">
+    <h2>Welcome 👋</h2>
+    <p class="lead">Everything is stored <b>inside this app</b> — offline, private, no server.</p>
+    <div class="row">
+      <button class="btn primary" onclick="showTab('employees')">Add first employee</button>
+      <button class="btn ghost" onclick="startWalk(true)">View walkthrough</button>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h3>🎂 Upcoming dates</h3>
+      <p class="lead">Birthdays & work anniversaries.</p>
+      <div id="upList" class="mut" style="font-size:13.5px">Add DOB / joining date in Employees.</div>
+    </div>
+    <div class="card">
+      <h3>📌 This month</h3>
+      <p class="lead">India statutory cycle.</p>
+      <table>
+        <tr><td><span class="pill info">7th</span></td><td style="font-size:13.5px">TDS payment</td></tr>
+        <tr><td><span class="pill warn">15th</span></td><td style="font-size:13.5px">EPF & ESI payment</td></tr>
+        <tr><td><span class="pill mut">1–3</span></td><td style="font-size:13.5px">Attendance closing</td></tr>
+        <tr><td><span class="pill ok">5–7</span></td><td style="font-size:13.5px">Salary processing</td></tr>
+      </table>
+      <button class="btn ghost sm mt" onclick="showTab('calendar')">Full calendar →</button>
+    </div>
+  </div>
+</section>
+
+<!-- EMPLOYEES -->
+<section id="tab-employees" class="hidden">
+  <div class="card">
+    <div class="row between">
+      <div>
+        <h2>Employees</h2>
+        <p class="lead" style="margin:0" id="empCount">0 people</p>
+      </div>
+      <button class="btn primary sm" onclick="toggleEmp(true)">+ Add</button>
+    </div>
+
+    <input class="f mt" id="qEmp" placeholder="Search name, ID, department…" oninput="renderEmp()">
+
+    <div id="empFormWrap" class="hidden mt">
+      <form id="empForm">
+        <div style="font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin:8px 0 2px">Identity</div>
+        <div class="fgrid">
+          <div><label class="f">Employee ID *</label><input class="f" id="f_empId" required placeholder="2624"></div>
+          <div><label class="f">Full name *</label><input class="f" id="f_name" required placeholder="Bharath S"></div>
+          <div><label class="f">Department *</label>
+            <select class="f" id="f_dept" required></select>
+          </div>
+          <div><label class="f">Designation (role) *</label>
+            <select class="f" id="f_desig" required></select>
+          </div>
+          <div><label class="f">Employment type</label>
+            <select class="f" id="f_empType"></select>
+          </div>
+          <div><label class="f">Reports to</label>
+            <select class="f" id="f_reports"><option value="">— No manager —</option></select>
+          </div>
+          <div><label class="f">Date of joining</label><input class="f" id="f_doj" type="date"></div>
+          <div><label class="f">Date of birth</label><input class="f" id="f_dob" type="date"></div>
+          <div><label class="f">Mobile</label><input class="f" id="f_mobile" placeholder="98XXXXXXXX"></div>
+          <div><label class="f">Email</label><input class="f" id="f_email" type="email" placeholder="name@mail.com"></div>
+          <div><label class="f">PAN</label><input class="f" id="f_pan" placeholder="ABCDE1234F"></div>
+          <div><label class="f">UAN</label><input class="f" id="f_uan" placeholder="10-digit UAN"></div>
+          <div><label class="f">ESI number</label><input class="f" id="f_esi" placeholder="ESI no."></div>
+          <div><label class="f">Status</label>
+            <select class="f" id="f_status"><option>Active</option><option>Inactive</option><option>Exited</option></select>
+          </div>
+        </div>
+        <p class="mut" style="margin:8px 0 0">Department & Designation come from <b>Settings → Master lists</b> — add new ones there (keeps data clean for reports).</p>
+
+        <div style="font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin:16px 0 2px">Bank (payslip)</div>
+        <div class="fgrid">
+          <div><label class="f">Account number</label><input class="f" id="f_bank" placeholder="Account no."></div>
+          <div><label class="f">IFSC</label><input class="f" id="f_ifsc" placeholder="IFSC"></div>
+        </div>
+
+        <div style="font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin:16px 0 2px">Monthly salary (₹)</div>
+        <div class="fgrid">
+          <div><label class="f">Basic</label><input class="f" id="f_basic" type="number" step="0.01" value="10000"></div>
+          <div><label class="f">DA</label><input class="f" id="f_da" type="number" step="0.01" value="2500"></div>
+          <div><label class="f">HRA</label><input class="f" id="f_hra" type="number" step="0.01" value="6250"></div>
+          <div><label class="f">Conveyance</label><input class="f" id="f_conv" type="number" step="0.01" value="5833.33"></div>
+          <div><label class="f">Medical</label><input class="f" id="f_med" type="number" step="0.01" value="416.67"></div>
+          <div><label class="f">Other allowance</label><input class="f" id="f_other" type="number" step="0.01" value="0"></div>
+        </div>
+
+        <div class="row mt">
+          <button type="submit" class="btn primary">Save employee</button>
+          <button type="button" class="btn ghost" onclick="toggleEmp(false)">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Gross</th><th></th></tr></thead>
+      <tbody id="empT"></tbody>
+    </table>
+    <div class="empty hidden" id="empEmpty">
+      <b>No employees yet</b>
+      Add your first employee to start payroll.
+      <br><button class="btn primary sm" onclick="toggleEmp(true)">+ Add employee</button>
+    </div>
+  </div>
+
+  <div class="row mt">
+    <button class="btn ghost sm" onclick="exportEmpCSV()">CSV</button>
+    <button class="btn ghost sm" onclick="exportEmpXLS()">Excel</button>
+    <label class="btn ghost sm" style="margin:0;cursor:pointer">Import CSV<input type="file" accept=".csv" class="hidden" onchange="importEmpCSV(event)"></label>
+  </div>
+</section>
+
+<!-- PAYROLL -->
+<section id="tab-payroll" class="hidden">
+  <div class="card">
+    <div class="row between">
+      <div>
+        <h2>Payroll</h2>
+        <p class="lead" style="margin:0">Formulas apply automatically.</p>
+      </div>
+      <div class="row">
+        <input class="f" id="payMonth" type="month" value="2026-12" style="width:150px;padding:9px 11px">
+        <input class="f" id="workDays" type="number" value="24" title="Working days" style="width:76px;padding:9px 11px">
+        <input class="f" id="divisor" type="number" value="30" title="Divisor" style="width:70px;padding:9px 11px">
+      </div>
+    </div>
+    <p class="mut" style="margin:8px 0 0">Fields above: month · working days · LOP divisor</p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th>Employee</th><th>Present</th><th>LOP</th><th>Net pay</th><th></th></tr></thead>
+      <tbody id="payT"></tbody>
+    </table>
+    <div class="empty hidden" id="payEmpty">
+      <b>No employees</b>
+      Add employees first to run payroll.
+      <br><button class="btn primary sm" onclick="showTab('employees')">Go to employees</button>
+    </div>
+  </div>
+
+  <div class="row mt">
+    <button class="btn primary sm" onclick="renderPay()">↻ Recalculate</button>
+    <button class="btn ghost sm" onclick="expPayCSV()">CSV</button>
+    <button class="btn ghost sm" onclick="expPayXLS()">Excel</button>
+    <button class="btn ghost sm" onclick="sharePayroll('whatsapp')">Share summary</button>
+  </div>
+
+  <div class="card mt">
+    <div class="row between">
+      <div>
+        <h2>Payslip</h2>
+        <p class="lead" style="margin:0">Preview → share as <b>PDF</b>.</p>
+      </div>
+      <div class="row">
+        <select class="f" id="slipEmp" style="width:180px;padding:9px 11px"></select>
+        <button class="btn primary sm" onclick="showSlip()">Show</button>
+      </div>
+    </div>
+    <div id="slipBox" class="mt"></div>
+    <div class="row mt hidden" id="slipShare">
+      <button class="btn green" onclick="shareSlipPdf()">Share Payslip PDF</button>
+      <span class="mut">Sends a real .pdf file — WhatsApp, Email, Drive…</span>
+    </div>
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="tab-calendar" class="hidden">
+  <div class="card">
+    <h2>HR Calendar</h2>
+    <p class="lead">India statutory deadlines · Tamil Nadu.</p>
+    <div class="segs">
+      <button class="active" onclick="seg('m',this)">Monthly</button>
+      <button onclick="seg('q',this)">Quarterly</button>
+      <button onclick="seg('a',this)">Awareness</button>
+      <button onclick="seg('h',this)">HR rhythm</button>
+    </div>
+
+    <div id="seg-m" class="tw">
+      <table>
+        <thead><tr><th>When</th><th>Activity</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill mut">1–3</span></td><td><b>Attendance closing</b><div class="mut">Leave, permissions, corrections</div></td></tr>
+          <tr><td><span class="pill mut">3–5</span></td><td><b>Payroll preparation</b><div class="mut">LOP, overtime, incentives</div></td></tr>
+          <tr><td><span class="pill ok">5–7</span></td><td><b>Salary processing</b><div class="mut">Approval & payment</div></td></tr>
+          <tr><td><span class="pill warn">7th</span></td><td><b>TDS payment</b><div class="mut">Previous month TDS</div></td></tr>
+          <tr><td><span class="pill mut">10–12</span></td><td><b>Payroll reconciliation</b></td></tr>
+          <tr><td><span class="pill info">15th</span></td><td><b>EPF payment</b></td></tr>
+          <tr><td><span class="pill info">15th</span></td><td><b>ESI payment</b></td></tr>
+          <tr><td><span class="pill mut">EOM</span></td><td><b>HR records</b><div class="mut">Joiners, exits, leave balances</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="seg-q" class="tw hidden">
+      <table>
+        <thead><tr><th>Due</th><th>Compliance</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill warn">31 Jul</span></td><td><b>TDS return Q1</b> · Apr–Jun</td></tr>
+          <tr><td><span class="pill warn">31 Oct</span></td><td><b>TDS return Q2</b> · Jul–Sep</td></tr>
+          <tr><td><span class="pill warn">31 Jan</span></td><td><b>TDS return Q3</b> · Oct–Dec</td></tr>
+          <tr><td><span class="pill warn">31 May</span></td><td><b>TDS return Q4</b> · Jan–Mar</td></tr>
+          <tr><td><span class="pill info">15 Jun</span></td><td><b>Form 16</b> · salary TDS certificates</td></tr>
+          <tr><td><span class="pill mut">30 Sep</span></td><td><b>TN Professional Tax</b> · half-yearly</td></tr>
+          <tr><td><span class="pill mut">31 Mar</span></td><td><b>TN Professional Tax</b> · second cycle</td></tr>
+          <tr><td><span class="pill mut">Jan</span></td><td><b>TN Labour Welfare Fund</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="seg-a" class="tw hidden">
+      <table>
+        <thead><tr><th>Date</th><th>Day</th></tr></thead>
+        <tbody>
+          <tr><td>12 Jan</td><td>National Youth Day</td></tr>
+          <tr><td>26 Jan</td><td>Republic Day</td></tr>
+          <tr><td>4 Mar</td><td>National Safety Day</td></tr>
+          <tr><td>8 Mar</td><td>International Women's Day</td></tr>
+          <tr><td>7 Apr</td><td>World Health Day</td></tr>
+          <tr><td>28 Apr</td><td>Safety & Health at Work</td></tr>
+          <tr><td>1 May</td><td>Labour Day</td></tr>
+          <tr><td>20 May</td><td>International HR Day</td></tr>
+          <tr><td>5 Jun</td><td>Environment Day</td></tr>
+          <tr><td>21 Jun</td><td>Yoga Day</td></tr>
+          <tr><td>15 Aug</td><td>Independence Day</td></tr>
+          <tr><td>5 Sep</td><td>Teachers' Day</td></tr>
+          <tr><td>2 Oct</td><td>Gandhi Jayanti</td></tr>
+          <tr><td>10 Oct</td><td>Mental Health Day</td></tr>
+          <tr><td>14 Nov</td><td>Children's Day</td></tr>
+          <tr><td>3 Dec</td><td>Disabilities Day</td></tr>
+          <tr><td>10 Dec</td><td>Human Rights Day</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="seg-h" class="tw hidden">
+      <table>
+        <thead><tr><th>Rhythm</th><th>Activity</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill info">Daily</span></td><td>Attendance, joining updates</td></tr>
+          <tr><td><span class="pill info">Weekly</span></td><td>Recruitment, interviews</td></tr>
+          <tr><td><span class="pill warn">Monthly</span></td><td>Payroll · PF · ESI · TDS · birthdays</td></tr>
+          <tr><td><span class="pill mut">Quarterly</span></td><td>Feedback, training, compliance</td></tr>
+          <tr><td><span class="pill mut">Half-yearly</span></td><td>Professional Tax, reviews</td></tr>
+          <tr><td><span class="pill ok">Annually</span></td><td>Appraisals, increments, policy</td></tr>
+        </tbody>
+      </table>
+      <p class="mut mt">Reminders: <b>7 days → 3 days → on due date</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MORE (menu) -->
+<section id="tab-more" class="hidden">
+  <div class="menu">
+    <button onclick="showTab('backup')">
+      <span class="mi" style="background:#DCFCE7">💾</span>
+      <span class="md">Backup & Share<span>Export / import JSON · CSV · Excel · WhatsApp</span></span>
+      <span class="arr">›</span>
+    </button>
+    <button onclick="showTab('formulas')">
+      <span class="mi" style="background:#EDE9FE">ƒ</span>
+      <span class="md">Custom Formulas<span>Edit PF, ESI, LOP, Net Pay · import JSON</span></span>
+      <span class="arr">›</span>
+    </button>
+    <button onclick="showTab('settings')">
+      <span class="mi" style="background:#FEF3C7">⚙</span>
+      <span class="md">Settings<span>Master lists · App lock · walkthrough · about</span></span>
+      <span class="arr">›</span>
+    </button>
+  </div>
+
+  <div class="card mt">
+    <h3>Quick share</h3>
+    <p class="lead">Send this month's payroll without leaving the app.</p>
+    <div class="row">
+      <button class="btn green sm" onclick="sharePayroll('whatsapp')">WhatsApp</button>
+      <button class="btn ghost sm" onclick="sharePayroll('sms')">SMS</button>
+      <button class="btn ghost sm" onclick="sharePayroll('email')">Email</button>
+    </div>
+  </div>
+</section>
+
+<!-- BACKUP -->
+<section id="tab-backup" class="hidden">
+  <button class="back" onclick="showTab('more')">‹ More</button>
+  <div class="card">
+    <h2>Backup & Restore</h2>
+    <p class="lead">Data lives inside the app. Export JSON for full backup — import restores on any phone.</p>
+      <div class="grid g2">
+        <div class="stat g">
+          <b style="font-size:16px">Full backup</b>
+          <span style="display:block;margin-top:3px">JSON · employees + payroll + formulas</span>
+          <div class="row mt">
+            <button class="btn green sm" onclick="exportAll()">Save</button>
+            <button class="btn ghost sm" onclick="shareBackupFile()">Share file</button>
+            <button class="btn ghost sm" onclick="shareBackupText()">Share text</button>
+          </div>
+        </div>
+        <div class="stat">
+          <b style="font-size:16px">Restore</b>
+          <span style="display:block;margin-top:3px">Replaces current data</span>
+          <div class="row mt">
+            <label class="btn primary sm" style="margin:0;cursor:pointer">Choose JSON<input type="file" accept=".json" class="hidden" onchange="importAll(event)"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt" style="margin-bottom:0;margin-top:14px;border-style:dashed;border-color:var(--color-accent)">
+        <h3>☁️ Google Drive backup</h3>
+        <p class="lead" style="margin-bottom:10px">Connects your phone's Google account only when you tap — pick <b>Google Drive</b> in the file picker to save or restore. No server, no login inside the app.</p>
+        <div class="row">
+          <button class="btn primary sm" onclick="exportToDrive()">Backup to Drive</button>
+          <button class="btn ghost sm" onclick="importFromDrive()">Restore from Drive</button>
+          <span class="mut" id="driveStatus"></span>
+        </div>
+      </div>
+  </div>
+
+  <div class="card">
+    <h3>Spreadsheets</h3>
+    <div class="row">
+      <button class="btn ghost sm" onclick="exportEmpCSV()">Employees CSV</button>
+      <button class="btn ghost sm" onclick="exportEmpXLS()">Employees Excel</button>
+      <button class="btn ghost sm" onclick="expPayCSV()">Payroll CSV</button>
+      <button class="btn ghost sm" onclick="expPayXLS()">Payroll Excel</button>
+      <label class="btn ghost sm" style="margin:0;cursor:pointer">Import CSV<input type="file" accept=".csv" class="hidden" onchange="importEmpCSV(event)"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Data status</h3>
+    <div id="dataInfo" class="mut"></div>
+    <div class="row mt">
+      <button class="btn danger sm" onclick="clearAll()">Clear all data</button>
+    </div>
+  </div>
+</section>
+
+<!-- FORMULAS -->
+<section id="tab-formulas" class="hidden">
+  <button class="back" onclick="showTab('more')">‹ More</button>
+  <div class="card">
+    <h2>Formulas</h2>
+    <p class="lead">
+      Fields: <code>Basic</code> <code>DA</code> <code>HRA</code> <code>Conveyance</code> <code>Medical</code> <code>Other</code>
+      <code>Gross</code> <code>PresentDays</code> <code>WorkingDays</code> <code>LOPDays</code> <code>Divisor</code>
+    </p>
+    <div id="fList"></div>
+
+    <div style="font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin:14px 0 2px">Add / edit</div>
+    <div class="fgrid">
+      <div><label class="f">Name</label><input class="f" id="fName" placeholder="PF"></div>
+      <div><label class="f">Expression</label><input class="f" id="fExpr" placeholder="Basic * 0.12"></div>
+    </div>
+    <div class="row mt">
+      <button class="btn primary" onclick="saveF()">Save</button>
+      <button class="btn ghost" onclick="testF()">Test</button>
+      <span class="mut" id="fTest"></span>
+    </div>
+
+    <div class="row mt">
+      <button class="btn ghost sm" onclick="expF()">Export JSON</button>
+      <label class="btn ghost sm" style="margin:0;cursor:pointer">Import JSON<input type="file" accept=".json" class="hidden" onchange="impF(event)"></label>
+      <button class="btn ghost sm" onclick="resetF()">Reset defaults</button>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" class="hidden">
+  <button class="back" onclick="showTab('more')">‹ More</button>
+
+  <div class="card">
+    <h2>Master lists</h2>
+    <p class="lead">Controlled picklists for the employee form — no free typing, clean reports. Add, rename-usage, or remove items. Employees pick from these.</p>
+
+    <div class="section-t">Departments</div>
+    <div id="mDepartments" class="chips-edit"></div>
+    <div class="row mt">
+      <input class="f" id="newDept" placeholder="New department name" style="max-width:240px">
+      <button class="btn primary sm" onclick="addMaster('departments','newDept')">+ Add</button>
+    </div>
+
+    <div class="section-t">Designations (roles)</div>
+    <div id="mDesignations" class="chips-edit"></div>
+    <div class="row mt">
+      <input class="f" id="newDesig" placeholder="New designation / role" style="max-width:240px">
+      <button class="btn primary sm" onclick="addMaster('designations','newDesig')">+ Add</button>
+    </div>
+
+    <div class="section-t">Employment types</div>
+    <div id="mEmpTypes" class="chips-edit"></div>
+    <div class="row mt">
+      <input class="f" id="newType" placeholder="e.g. Full-time, Contract…" style="max-width:240px">
+      <button class="btn primary sm" onclick="addMaster('empTypes','newType')">+ Add</button>
+    </div>
+
+    <div class="row mt">
+      <button class="btn ghost sm" onclick="exportMasters()">Export lists JSON</button>
+      <label class="btn ghost sm" style="margin:0;cursor:pointer">Import lists JSON<input type="file" accept=".json" class="hidden" onchange="importMasters(event)"></label>
+      <button class="btn ghost sm" onclick="resetMasters()">Reset defaults</button>
+    </div>
+    <p class="mut mt">Tip: values already typed on employees are auto-adopted into these lists.</p>
+  </div>
+
+  <div class="card">
+    <h2>App lock</h2>
+    <p class="lead">Optional · uses your phone's PIN / fingerprint / face. <b>Off by default.</b></p>
+    <div class="swrow">
+      <div class="info">
+        <b>Lock when I leave the app</b>
+        <span>Blank screen first, one phone-unlock prompt, then the app. Cancel closes the app. No data ever shows before unlock.</span>
+      </div>
+      <label class="sw">
+        <input type="checkbox" id="lockSw" onchange="onLockToggle(this.checked)">
+        <span class="track"></span>
+      </label>
+    </div>
+    <div class="row mt">
+      <button class="btn primary sm" onclick="doLockNow()">Lock now</button>
+      <span class="mut" id="lockHint"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Walkthrough</h2>
+    <p class="lead">Replay the intro guide.</p>
+    <button class="btn ghost sm" onclick="startWalk(true)">Show walkthrough</button>
+  </div>
+
+  <div class="card">
+    <h2>About</h2>
+    <div id="aboutBox" class="mut"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>Personal HRMS · On-device data · PDF payslips · Custom formulas</footer>
+
+<div id="toast"></div>
+
+<!-- WALKTHROUGH -->
+<div id="walk" class="hidden">
+  <div class="wmid">
+    <div class="wicon" id="wIcon">👥</div>
+    <h2 id="wTitle">Welcome</h2>
+    <p id="wBody">…</p>
+    <div class="wfeat" id="wFeat"></div>
+  </div>
+  <div class="wbot">
+    <div class="wdots" id="wDots"></div>
+    <div class="wbtns">
+      <button class="btn wskip" onclick="endWalk()">Skip</button>
+      <button class="btn wnext" id="wBtn" onclick="nextWalk()">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY='personal_hrms_db_v1';
+const WALK_KEY='hrms_walk_done_v1';
+let db=loadDB();
+const isApp=typeof AndroidBridge!=='undefined';
+
+function defaultFormulas(){
+  return [
+    {name:'Gross',expr:'Basic + DA + HRA + Conveyance + Medical + Other'},
+    {name:'DailyRate',expr:'Gross / Divisor'},
+    {name:'LOPDeduction',expr:'DailyRate * LOPDays'},
+    {name:'GrossEarned',expr:'Gross - LOPDeduction'},
+    {name:'PF',expr:'Basic * 0.12'},
+    {name:'ESI',expr:'GrossEarned * 0.0075'},
+    {name:'ProfessionalTax',expr:'208'},
+    {name:'TDS',expr:'0'},
+    {name:'TotalDeductions',expr:'PF + ESI + ProfessionalTax + TDS'},
+    {name:'NetPay',expr:'GrossEarned - TotalDeductions'}
+  ];
+}
+function defaultMasters(){
+  return {
+    departments:['Human Resource','Accounts','Audit','Finance','Operations','Sales','Marketing','IT','Administration','Legal'],
+    designations:['HR & Admin','Executive','Senior Executive','Assistant Manager','Manager','Senior Manager','Team Lead','Accountant','Trainee','Intern','Director'],
+    empTypes:['Full-time','Part-time','Contract','Intern','Probation']
+  };
+}
+function loadDB(){
+  let d=null;
+  try{const r=localStorage.getItem(DB_KEY); if(r) d=JSON.parse(r);}catch(e){}
+  if(!d) d={employees:[],payroll:{},formulas:defaultFormulas()};
+  if(!d.formulas||!d.formulas.length) d.formulas=defaultFormulas();
+  // Master lists (HR best practice: controlled picklists, not free text)
+  if(!d.masters) d.masters=defaultMasters();
+  const dm=defaultMasters();
+  if(!d.masters.departments||!d.masters.departments.length) d.masters.departments=dm.departments.slice();
+  if(!d.masters.designations||!d.masters.designations.length) d.masters.designations=dm.designations.slice();
+  if(!d.masters.empTypes||!d.masters.empTypes.length) d.masters.empTypes=dm.empTypes.slice();
+  // Adopt any free-typed values already on employees into the masters
+  (d.employees||[]).forEach(e=>{
+    if(e.dept&&d.masters.departments.indexOf(e.dept)<0) d.masters.departments.push(e.dept);
+    if(e.desig&&d.masters.designations.indexOf(e.desig)<0) d.masters.designations.push(e.desig);
+    if(e.empType&&d.masters.empTypes.indexOf(e.empType)<0) d.masters.empTypes.push(e.empType);
+  });
+  return d;
+}
+function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db)); renderAll();}
+function toast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// ===== NAV (bottom) with history for Android back button =====
+const TOP_TABS=['dashboard','employees','payroll','calendar','more'];
+const SUB_OF={backup:'more',formulas:'more',settings:'more'};
+let navGuard=false;
+function showTab(name,push){
+  if(push===undefined) push=true;
+  const active=SUB_OF[name]||name;
+  document.querySelectorAll('.bnav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===active));
+  ['dashboard','employees','payroll','calendar','more','backup','formulas','settings'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden',t!==name);
+  });
+  window.scrollTo(0,0);
+  if(push && location.hash!=='#'+name){
+    navGuard=true;
+    history.pushState({tab:name},'','#'+name);
+    navGuard=false;
+  }
+}
+document.querySelectorAll('.bnav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab,true));
+window.addEventListener('popstate',function(e){
+  if(navGuard) return;
+  const t=(e.state&&e.state.tab)|| (location.hash?location.hash.slice(1):'dashboard');
+  const valid=['dashboard','employees','payroll','calendar','more','backup','formulas','settings'];
+  showTab(valid.indexOf(t)>=0?t:'dashboard',false);
+});
+// restore from hash on load
+(function(){
+  const h=location.hash?location.hash.slice(1):'';
+  const valid=['dashboard','employees','payroll','calendar','more','backup','formulas','settings'];
+  if(valid.indexOf(h)>=0){ history.replaceState({tab:h},'','#'+h); showTab(h,false); }
+  else { history.replaceState({tab:'dashboard'},'','#dashboard'); }
+})();
+
+// ===== MATH =====
+const grossOf=e=>(+e.basic||0)+(+e.da||0)+(+e.hra||0)+(+e.conv||0)+(+e.med||0)+(+e.other||0);
+function evalF(expr,ctx){
+  if(!/^[A-Za-z0-9\s\+\-\*\/\(\)\.]+$/.test(expr)) throw new Error('Invalid characters');
+  let code=expr;
+  Object.keys(ctx).forEach(k=>{code=code.replace(new RegExp('\\b'+k+'\\b','g'),'('+(+ctx[k]||0)+')');});
+  if(/[A-Za-z]/.test(code)) throw new Error('Unknown field');
+  const v=Function('"use strict";return ('+code+')')();
+  return isFinite(v)?+v.toFixed(2):0;
+}
+function calcEmp(e,present,workDays,divisor){
+  const gross=grossOf(e);
+  const lop=Math.max(0,(+workDays||0)-(+present||0));
+  const ctx={Basic:+e.basic||0,DA:+e.da||0,HRA:+e.hra||0,Conveyance:+e.conv||0,Medical:+e.med||0,
+    Other:+e.other||0,Gross:gross,PresentDays:+present||0,WorkingDays:+workDays||0,LOPDays:lop,Divisor:+divisor||30};
+  const out={...ctx};
+  db.formulas.forEach(f=>{try{const v=evalF(f.expr,ctx); out[f.name]=v; ctx[f.name]=v;}catch(e){out[f.name]=0;}});
+  if(out.GrossEarned===undefined) out.GrossEarned=+(gross-(out.LOPDeduction||0)).toFixed(2);
+  if(out.TotalDeductions===undefined) out.TotalDeductions=+((out.PF||0)+(out.ESI||0)+(out.ProfessionalTax||0)+(out.TDS||0)).toFixed(2);
+  if(out.NetPay===undefined) out.NetPay=+((out.GrossEarned||gross)-(out.TotalDeductions||0)).toFixed(2);
+  return out;
+}
+const payOpts=()=>({
+  month:document.getElementById('payMonth').value,
+  work:+document.getElementById('workDays').value||24,
+  div:+document.getElementById('divisor').value||30
+});
+const presentOf=(id,m,w)=>db.payroll[m+'_'+id]!==undefined?db.payroll[m+'_'+id]:w;
+
+// ===== EMPLOYEES =====
+function fillSelect(selId,items,placeholder,current){
+  const sel=document.getElementById(selId);
+  if(!sel) return;
+  const cur=current||'';
+  let html=placeholder?'<option value="">'+placeholder+'</option>':'';
+  items.forEach(it=>{
+    html+='<option value="'+esc(it)+'"'+(it===cur?' selected':'')+'>'+esc(it)+'</option>';
+  });
+  sel.innerHTML=html;
+}
+function fillEmpDropdowns(currentEmpId){
+  const m=db.masters;
+  fillSelect('f_dept',m.departments,'— Select department —',currentEmpId?undefined:'');
+  fillSelect('f_desig',m.designations,'— Select designation —','');
+  fillSelect('f_empType',m.empTypes,'— Select type —','');
+  // Reports-to: other active employees only
+  const others=db.employees.filter(e=>e.empId!==currentEmpId&&e.status!=='Exited')
+    .map(e=>e.name+' ('+e.empId+')');
+  const rep=document.getElementById('f_reports');
+  if(rep){
+    let rh='<option value="">— No manager —</option>';
+    db.employees.filter(e=>e.empId!==currentEmpId).forEach(e=>{
+      rh+='<option value="'+esc(e.empId)+'">'+esc(e.name)+' ('+esc(e.empId)+')</option>';
+    });
+    rep.innerHTML=rh;
+  }
+  // keep selected values if editing
+  if(currentEmpId){
+    const e=db.employees.find(x=>x.empId===currentEmpId);
+    if(e){
+      const d=document.getElementById('f_dept');
+      const s=document.getElementById('f_desig');
+      const t=document.getElementById('f_empType');
+      if(e.dept) d.value=e.dept;
+      if(e.desig) s.value=e.desig;
+      if(e.empType) t.value=e.empType;
+      const r=document.getElementById('f_reports');
+      if(r&&e.reportsTo) r.value=e.reportsTo;
+    }
+  }
+}
+function toggleEmp(show,editId){
+  document.getElementById('empFormWrap').classList.toggle('hidden',!show);
+  if(show){ fillEmpDropdowns(editId||null); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+document.getElementById('empForm').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const g=id=>document.getElementById(id).value.trim();
+  if(!g('f_dept')){toast('Select a department (or add one in Settings)'); return;}
+  if(!g('f_desig')){toast('Select a designation (or add one in Settings)'); return;}
+  const emp={
+    empId:g('f_empId'),name:g('f_name'),dept:g('f_dept'),desig:g('f_desig'),
+    empType:g('f_empType'),reportsTo:g('f_reports'),
+    doj:g('f_doj'),dob:g('f_dob'),mobile:g('f_mobile'),email:g('f_email'),
+    pan:g('f_pan'),uan:g('f_uan'),esi:g('f_esi'),bank:g('f_bank'),ifsc:g('f_ifsc'),
+    status:g('f_status')||'Active',
+    basic:+document.getElementById('f_basic').value||0,
+    da:+document.getElementById('f_da').value||0,
+    hra:+document.getElementById('f_hra').value||0,
+    conv:+document.getElementById('f_conv').value||0,
+    med:+document.getElementById('f_med').value||0,
+    other:+document.getElementById('f_other').value||0
+  };
+  if(!emp.empId||!emp.name) return;
+  const i=db.employees.findIndex(x=>x.empId===emp.empId);
+  if(i>=0) db.employees[i]=emp; else db.employees.push(emp);
+  saveDB();
+  document.getElementById('empForm').reset();
+  ['f_basic','f_da','f_hra','f_conv','f_med','f_other'].forEach((id,k)=>{
+    document.getElementById(id).value=[10000,2500,6250,5833.33,416.67,0][k];
+  });
+  fillEmpDropdowns(null);
+  toggleEmp(false); toast('Employee saved');
+});
+function editEmp(id){
+  const e=db.employees.find(x=>x.empId===id); if(!e) return;
+  const set=(k,v)=>document.getElementById(k).value=v??'';
+  set('f_empId',e.empId);set('f_name',e.name);
+  set('f_doj',e.doj);set('f_dob',e.dob);set('f_mobile',e.mobile);set('f_email',e.email);
+  set('f_pan',e.pan);set('f_uan',e.uan);set('f_esi',e.esi);set('f_bank',e.bank);set('f_ifsc',e.ifsc);
+  set('f_status',e.status);set('f_basic',e.basic);set('f_da',e.da);set('f_hra',e.hra);
+  set('f_conv',e.conv);set('f_med',e.med);set('f_other',e.other);
+  toggleEmp(true,id);
+}
+function delEmp(id){
+  if(!confirm('Delete '+id+'?')) return;
+  db.employees=db.employees.filter(x=>x.empId!==id); saveDB(); toast('Deleted');
+}
+function renderEmp(){
+  const q=(document.getElementById('qEmp')?.value||'').toLowerCase();
+  const list=db.employees.filter(e=>!q||(e.name+' '+e.empId+' '+(e.dept||'')).toLowerCase().includes(q));
+  document.getElementById('empCount').textContent=db.employees.length+' people';
+  document.getElementById('empT').innerHTML=list.map(e=>`
+    <tr>
+      <td><b>${esc(e.empId)}</b></td>
+      <td><b>${esc(e.name)}</b><div class="mut" style="font-size:12px">${esc(e.dept||'')} ${e.desig?'· '+esc(e.desig):''}</div></td>
+      <td class="mut" style="font-size:13px">${esc(e.doj||'—')}</td>
+      <td><b>₹${grossOf(e).toLocaleString('en-IN')}</b></td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn ghost sm" onclick="editEmp('${esc(e.empId)}')">Edit</button>
+        <button class="btn danger sm" onclick="delEmp('${esc(e.empId)}')">✕</button>
+      </td>
+    </tr>`).join('');
+  const empty=document.getElementById('empEmpty');
+  if(!list.length){empty.classList.remove('hidden');
+    empty.innerHTML=db.employees.length?'<b>No matches</b>Try another search.':
+      '<b>No employees yet</b>Add your first employee to start payroll.<br><button class="btn primary sm" onclick="toggleEmp(true)">+ Add employee</button>';}
+  else empty.classList.add('hidden');
+  document.getElementById('slipEmp').innerHTML=db.employees
+    .map(e=>`<option value="${esc(e.empId)}">${esc(e.empId)} — ${esc(e.name)}</option>`).join('');
+}
+
+// ===== PAYROLL =====
+function renderPay(){
+  const {month,work,div}=payOpts();
+  document.getElementById('payT').innerHTML=db.employees.map(e=>{
+    const p=presentOf(e.empId,month,work);
+    const c=calcEmp(e,p,work,div);
+    return `<tr>
+      <td><b>${esc(e.name)}</b><div class="mut" style="font-size:12px">${esc(e.empId)}</div></td>
+      <td><input class="f" type="number" style="width:80px;padding:7px 9px" value="${p}"
+        onchange="setPresent('${esc(e.empId)}',this.value)"></td>
+      <td>${c.LOPDays}</td>
+      <td><b style="color:var(--ok)">₹${(c.NetPay||0).toLocaleString('en-IN')}</b>
+        <div class="mut" style="font-size:11.5px">Gross ₹${grossOf(e).toLocaleString('en-IN')}</div></td>
+      <td style="text-align:right"><button class="btn ghost sm" onclick="viewSlip('${esc(e.empId)}')">Slip</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('payEmpty').classList.toggle('hidden',db.employees.length>0);
+}
+function setPresent(id,v){const {month}=payOpts(); db.payroll[month+'_'+id]=+v||0; saveDB();}
+function viewSlip(id){document.getElementById('slipEmp').value=id; showSlip(); showTab('payroll');}
+
+function slipData(){
+  const id=document.getElementById('slipEmp').value;
+  const e=db.employees.find(x=>x.empId===id); if(!e) return null;
+  const {month,work,div}=payOpts();
+  const p=presentOf(id,month,work);
+  return {e,month,work,div,p,c:calcEmp(e,p,work,div)};
+}
+function showSlip(){
+  const d=slipData(); const box=document.getElementById('slipBox');
+  if(!d){box.innerHTML='<div class="empty"><b>Select an employee</b>Choose and press Show.</div>';
+    document.getElementById('slipShare').classList.add('hidden'); return;}
+  const {e,month,work,p,c}=d;
+  box.innerHTML=`
+  <div class="slip">
+    <div class="slip-h">
+      <h2>SALARY SLIP</h2>
+      <p>${esc(month)} · ${esc(e.name)} (${esc(e.empId)}) · ${esc(e.dept||'—')}</p>
+    </div>
+    <div class="slip-b">
+      <div class="two">
+        <div>
+          <h4>Details</h4>
+          <table>
+            <tr><td>Designation</td><td style="text-align:right">${esc(e.desig||'—')}</td></tr>
+            <tr><td>DOJ</td><td style="text-align:right">${esc(e.doj||'—')}</td></tr>
+            <tr><td>PAN</td><td style="text-align:right">${esc(e.pan||'—')}</td></tr>
+            <tr><td>Bank / IFSC</td><td style="text-align:right">${esc(e.bank||'—')} ${esc(e.ifsc||'')}</td></tr>
+          </table>
+        </div>
+        <div>
+          <h4>Attendance</h4>
+          <table>
+            <tr><td>Working</td><td style="text-align:right">${work}</td></tr>
+            <tr><td>Present</td><td style="text-align:right">${p}</td></tr>
+            <tr><td>LOP</td><td style="text-align:right"><b>${c.LOPDays}</b></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="two mt">
+        <div>
+          <h4>Earnings</h4>
+          <table>
+            <tr><td>Basic</td><td style="text-align:right">₹${(+e.basic||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>DA</td><td style="text-align:right">₹${(+e.da||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>HRA</td><td style="text-align:right">₹${(+e.hra||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>Conveyance</td><td style="text-align:right">₹${(+e.conv||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>Medical</td><td style="text-align:right">₹${(+e.med||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>Other</td><td style="text-align:right">₹${(+e.other||0).toLocaleString('en-IN')}</td></tr>
+            <tr class="tot"><td>Gross</td><td style="text-align:right">₹${grossOf(e).toLocaleString('en-IN')}</td></tr>
+            <tr><td>LOP −</td><td style="text-align:right">₹${(c.LOPDeduction||0).toLocaleString('en-IN')}</td></tr>
+            <tr class="tot"><td>Earned</td><td style="text-align:right">₹${(c.GrossEarned||0).toLocaleString('en-IN')}</td></tr>
+          </table>
+        </div>
+        <div>
+          <h4>Deductions</h4>
+          <table>
+            <tr><td>PF</td><td style="text-align:right">₹${(c.PF||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>ESI</td><td style="text-align:right">₹${(c.ESI||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>Professional Tax</td><td style="text-align:right">₹${(c.ProfessionalTax||0).toLocaleString('en-IN')}</td></tr>
+            <tr><td>TDS</td><td style="text-align:right">₹${(c.TDS||0).toLocaleString('en-IN')}</td></tr>
+            <tr class="tot"><td>Total</td><td style="text-align:right">₹${(c.TotalDeductions||0).toLocaleString('en-IN')}</td></tr>
+          </table>
+          <div class="net"><small>Net payable</small><b>₹${(c.NetPay||0).toLocaleString('en-IN')}</b></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('slipShare').classList.remove('hidden');
+}
+
+// ===== PDF PAYSLIP SHARE =====
+function shareSlipPdf(){
+  const d=slipData(); if(!d){toast('Show a payslip first'); return;}
+  const {e,month,work,p,c}=d;
+  const payload={
+    month, name:e.name, empId:e.empId, dept:e.dept||'', desig:e.desig||'',
+    doj:e.doj||'—', pan:e.pan||'—', uan:e.uan||'—', bank:e.bank||'—', ifsc:e.ifsc||'—',
+    working:work, present:p, lop:c.LOPDays,
+    earnings:[
+      ['Basic',+e.basic||0],['DA',+e.da||0],['HRA',+e.hra||0],
+      ['Conveyance',+e.conv||0],['Medical',+e.med||0],['Other',+e.other||0]
+    ],
+    gross:grossOf(e), lopDed:c.LOPDeduction||0, grossEarned:c.GrossEarned||0,
+    deductions:[
+      ['PF',c.PF||0],['ESI',c.ESI||0],['Professional Tax',c.ProfessionalTax||0],['TDS',c.TDS||0]
+    ],
+    totalDed:c.TotalDeductions||0, netPay:c.NetPay||0
+  };
+  if(isApp){
+    AndroidBridge.sharePayslipPdf(JSON.stringify(payload));
+  } else {
+    window.print(); toast('Use Print → Save as PDF (APK shares PDF directly)');
+  }
+}
+
+// ===== SHARE =====
+function shareNative(text,mode){
+  if(isApp){
+    if(mode==='whatsapp') AndroidBridge.shareToWhatsApp(text);
+    else if(mode==='sms') AndroidBridge.shareToSms(text);
+    else if(mode==='email') AndroidBridge.shareEmail('Personal HRMS',text);
+    else AndroidBridge.shareText('Personal HRMS',text);
+  } else {
+    if(navigator.clipboard) navigator.clipboard.writeText(text);
+    toast('Copied — share from APK');
+  }
+}
+function payrollText(){
+  const {month,work,div}=payOpts();
+  let t='*Personal HRMS — Payroll '+month+'*\n'; let tot=0;
+  db.employees.forEach(e=>{
+    const p=presentOf(e.empId,month,work); const c=calcEmp(e,p,work,div);
+    tot+=c.NetPay||0;
+    t+='\n'+e.name+' ('+e.empId+')\nGross ₹'+grossOf(e)+' · Present '+p+'/'+work+' · Net *₹'+(c.NetPay||0)+'*\n';
+  });
+  t+='\n*Total net payroll: ₹'+tot.toLocaleString('en-IN')+'*';
+  return t;
+}
+function sharePayroll(mode){shareNative(payrollText(),mode);}
+
+// ===== FORMULAS =====
+function renderF(){
+  document.getElementById('fList').innerHTML=db.formulas.map((f,i)=>`
+    <div class="fitem">
+      <div class="fh"><b>${esc(f.name)}</b>
+        <span class="row" style="gap:6px">
+          <button class="btn ghost sm" onclick="editF(${i})">Edit</button>
+          <button class="btn danger sm" onclick="delF(${i})">✕</button>
+        </span>
+      </div>
+      <div class="fbox">${esc(f.expr)}</div>
+    </div>`).join('')||'<div class="empty"><b>No formulas</b>Reset defaults below.</div>';
+}
+function saveF(){
+  const name=document.getElementById('fName').value.trim();
+  const expr=document.getElementById('fExpr').value.trim();
+  if(!name||!expr){toast('Name and expression required'); return;}
+  try{evalF(expr,{Basic:1,DA:1,HRA:1,Conveyance:1,Medical:1,Other:1,Gross:1,PresentDays:1,WorkingDays:1,LOPDays:1,Divisor:1});}
+  catch(e){toast('Invalid: '+e.message); return;}
+  const i=db.formulas.findIndex(x=>x.name===name);
+  if(i>=0) db.formulas[i]={name,expr}; else db.formulas.push({name,expr});
+  saveDB(); document.getElementById('fName').value=''; document.getElementById('fExpr').value='';
+  toast('Formula saved');
+}
+function editF(i){
+  document.getElementById('fName').value=db.formulas[i].name;
+  document.getElementById('fExpr').value=db.formulas[i].expr;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function delF(i){if(!confirm('Delete?'))return; db.formulas.splice(i,1); saveDB();}
+function testF(){
+  const expr=document.getElementById('fExpr').value.trim();
+  const ctx={Basic:10000,DA:2500,HRA:6250,Conveyance:5833.33,Medical:416.67,Other:0,Gross:25000,PresentDays:23,WorkingDays:24,LOPDays:1,Divisor:30};
+  try{document.getElementById('fTest').innerHTML='<span class="pill ok">= '+evalF(expr,ctx)+'</span>';}
+  catch(e){document.getElementById('fTest').innerHTML='<span class="pill warn">'+esc(e.message)+'</span>';}
+}
+function expF(){dl('formulas.json',JSON.stringify(db.formulas,null,2),'application/json');}
+function impF(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  f.text().then(t=>{try{const a=JSON.parse(t); if(!Array.isArray(a))throw 0;
+    db.formulas=a.map(x=>({name:String(x.name),expr:String(x.expr||x.expression||'')})); saveDB(); toast('Formulas imported');}
+    catch(e){toast('Invalid JSON');}});
+}
+function resetF(){if(!confirm('Reset formulas?'))return; db.formulas=defaultFormulas(); saveDB();}
+
+// ===== EXPORT / IMPORT =====
+function dl(n,c,m){
+  const b=new Blob([c],{type:m}); const u=URL.createObjectURL(b);
+  const a=document.createElement('a'); a.href=u; a.download=n; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+function nativeSave(n,c,m){
+  if(isApp){const r=AndroidBridge.saveFile(n,c,m); toast(r.startsWith('saved:')?('Saved: '+n):'Save failed'); return true;}
+  return false;
+}
+function saveOut(n,c,m){if(!nativeSave(n,c,m)) dl(n,c,m);}
+function exportAll(){const n='personal-hrms-backup-'+new Date().toISOString().slice(0,10)+'.json'; saveOut(n,JSON.stringify(db,null,2),'application/json');}
+
+// ===== Google Drive backup (system picker → Drive if signed in) =====
+function exportToDrive(){
+  const n='personal-hrms-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const c=JSON.stringify(db,null,2);
+  if(isApp){
+    AndroidBridge.saveToDrive(n,c,'application/json');
+    const s=document.getElementById('driveStatus'); if(s) s.textContent='Choose Google Drive in the picker…';
+  } else {
+    saveOut(n,c,'application/json');
+    toast('APK: pick Google Drive in the save dialog');
+  }
+}
+function importFromDrive(){
+  if(isApp){
+    AndroidBridge.pickFromDrive();
+    const s=document.getElementById('driveStatus'); if(s) s.textContent='Choose your backup file…';
+  } else toast('APK: pick a backup file from Drive');
+}
+window.__onDriveSaved=function(uri){
+  const s=document.getElementById('driveStatus'); if(s) s.textContent='✓ Backup saved';
+  toast('Backup saved to your chosen location');
+};
+window.__onDriveImport=function(content){
+  try{
+    const d=JSON.parse(content);
+    if(!d||!d.employees) throw 0;
+    if(!confirm('Restore backup from file?\nEmployees: '+(d.employees||[]).length+
+        '\n\nCurrent data will be replaced.')) return;
+    db={
+      employees:d.employees||[],
+      payroll:d.payroll||{},
+      formulas:(d.formulas&&d.formulas.length)?d.formulas:defaultFormulas(),
+      masters:d.masters||db.masters||defaultMasters()
+    };
+    saveDB();
+    const s=document.getElementById('driveStatus'); if(s) s.textContent='✓ Restored';
+    toast('Backup restored successfully');
+  }catch(e){toast('Invalid backup file');}
+};
+function shareBackupFile(){
+  const n='personal-hrms-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  if(isApp) AndroidBridge.shareFile(n,JSON.stringify(db,null,2),'application/json');
+  else saveOut(n,JSON.stringify(db,null,2),'application/json');
+}
+function shareBackupText(){shareNative('Personal HRMS Backup\n\n'+JSON.stringify(db));}
+function csvEsc(v){v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function empCSV(){
+  const head=['empId','name','dept','desig','doj','dob','mobile','email','pan','uan','esi','bank','ifsc','status','basic','da','hra','conv','med','other','gross'];
+  const rows=db.employees.map(e=>[e.empId,e.name,e.dept,e.desig,e.doj,e.dob,e.mobile,e.email,e.pan,e.uan,e.esi,e.bank,e.ifsc,e.status,e.basic,e.da,e.hra,e.conv,e.med,e.other,grossOf(e)]);
+  return [head.join(','),...rows.map(r=>r.map(csvEsc).join(','))].join('\n');
+}
+function payCSV(){
+  const {month,work,div}=payOpts();
+  const head=['month','empId','name','gross','present','lop','grossEarned','PF','ESI','PT','TDS','totalDed','netPay'];
+  const rows=db.employees.map(e=>{
+    const p=presentOf(e.empId,month,work); const c=calcEmp(e,p,work,div);
+    return [month,e.empId,e.name,grossOf(e),p,c.LOPDays,c.GrossEarned,c.PF,c.ESI,c.ProfessionalTax,c.TDS,c.TotalDeductions,c.NetPay];
+  });
+  return [head.join(','),...rows.map(r=>r.map(csvEsc).join(','))].join('\n');
+}
+function xlsOf(csv){
+  return '<table>'+csv.split('\n').map(l=>'<tr>'+l.split(',').map(c=>'<td>'+esc(c.replace(/^"|"$/g,''))+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+function exportEmpCSV(){saveOut('employees.csv',empCSV(),'text/csv');}
+function exportEmpXLS(){saveOut('employees.xls',xlsOf(empCSV()),'application/vnd.ms-excel');}
+function expPayCSV(){saveOut('payroll.csv',payCSV(),'text/csv');}
+function expPayXLS(){saveOut('payroll.xls',xlsOf(payCSV()),'application/vnd.ms-excel');}
+function importAll(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  if(!confirm('Restore backup? Current data will be replaced.')) return;
+  f.text().then(t=>{try{const d=JSON.parse(t); if(!d.employees)throw 0;
+    db={employees:d.employees||[],payroll:d.payroll||{},formulas:(d.formulas&&d.formulas.length)?d.formulas:defaultFormulas()};
+    saveDB(); toast('Backup restored');}catch(e){toast('Invalid backup');}});
+}
+function importEmpCSV(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    const lines=t.trim().split(/\r?\n/); if(lines.length<2){toast('Empty CSV'); return;}
+    const head=lines[0].split(',').map(h=>h.trim().replace(/^"|"$/g,''));
+    const ix=n=>head.indexOf(n);
+    const rows=lines.slice(1).map(l=>{
+      const c=l.split(',').map(x=>x.replace(/^"|"$/g,''));
+      const g=n=>ix(n)>=0?c[ix(n)]:'';
+      return {empId:g('empId'),name:g('name'),dept:g('dept'),desig:g('desig'),doj:g('doj'),dob:g('dob'),
+        mobile:g('mobile'),email:g('email'),pan:g('pan'),uan:g('uan'),esi:g('esi'),bank:g('bank'),ifsc:g('ifsc'),
+        status:g('status')||'Active',basic:+g('basic')||0,da:+g('da')||0,hra:+g('hra')||0,
+        conv:+g('conv')||0,med:+g('med')||0,other:+g('other')||0};
+    }).filter(e=>e.empId&&e.name);
+    if(!rows.length){toast('No valid rows'); return;}
+    rows.forEach(ne=>{const i=db.employees.findIndex(x=>x.empId===ne.empId); if(i>=0)db.employees[i]=ne; else db.employees.push(ne);});
+    saveDB(); toast(rows.length+' imported');
+  });
+}
+function clearAll(){
+  if(!confirm('Clear ALL data? This cannot be undone.')) return;
+  db={employees:[],payroll:{},formulas:defaultFormulas()}; saveDB(); toast('All data cleared');
+}
+
+// ===== CALENDAR =====
+function seg(name,btn){
+  document.querySelectorAll('.segs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['m','q','a','h'].forEach(k=>document.getElementById('seg-'+k).classList.toggle('hidden',k!==name));
+}
+
+// ===== MASTER LISTS (Settings) =====
+function renderMasters(){
+  const m=db.masters;
+  const countDept=n=>db.employees.filter(e=>e.dept===n).length;
+  const countDesig=n=>db.employees.filter(e=>e.desig===n).length;
+  const countType=n=>db.employees.filter(e=>e.empType===n).length;
+  const chip=(list,key,name,cnt)=>`
+    <span class="chip-edit">${esc(name)}${cnt?`<span class="cnt">${cnt}</span>`:''}
+      <button type="button" title="Remove" onclick="delMaster('${key}','${esc(name).replace(/'/g,"\\'")}')">✕</button>
+    </span>`;
+  const box=(id,list,key,cntFn)=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.innerHTML=list.length?list.map(n=>chip(list,key,n,cntFn(n))).join(''):'<span class="mut">No items — add below.</span>';
+  };
+  box('mDepartments',m.departments,'departments',countDept);
+  box('mDesignations',m.designations,'designations',countDesig);
+  box('mEmpTypes',m.empTypes,'empTypes',countType);
+}
+function addMaster(key,inputId){
+  const inp=document.getElementById(inputId);
+  const v=(inp.value||'').trim();
+  if(!v){toast('Type a name first'); return;}
+  if(db.masters[key].some(x=>x.toLowerCase()===v.toLowerCase())){toast('Already exists'); inp.value=''; return;}
+  db.masters[key].push(v);
+  saveDB(); inp.value='';
+  toast('Added: '+v);
+}
+function delMaster(key,name){
+  const used=key==='departments'?db.employees.filter(e=>e.dept===name).length
+    :key==='designations'?db.employees.filter(e=>e.desig===name).length
+    :db.employees.filter(e=>e.empType===name).length;
+  if(used>0){
+    if(!confirm('"'+name+'" is used by '+used+' employee(s). Remove from list anyway? Existing employees keep the value.')) return;
+  } else {
+    if(!confirm('Remove "'+name+'" from the list?')) return;
+  }
+  db.masters[key]=db.masters[key].filter(x=>x!==name);
+  saveDB(); toast('Removed: '+name);
+}
+function exportMasters(){dl('hrms-master-lists.json',JSON.stringify(db.masters,null,2),'application/json');}
+function importMasters(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  f.text().then(t=>{
+    try{
+      const m=JSON.parse(t);
+      if(!m.departments&&!m.designations) throw 0;
+      db.masters={
+        departments:Array.isArray(m.departments)?m.departments:db.masters.departments,
+        designations:Array.isArray(m.designations)?m.designations:db.masters.designations,
+        empTypes:Array.isArray(m.empTypes)?m.empTypes:db.masters.empTypes
+      };
+      saveDB(); toast('Lists imported');
+    }catch(e){toast('Invalid lists JSON');}
+  });
+}
+function resetMasters(){
+  if(!confirm('Reset master lists to defaults? Employee values are kept.')) return;
+  db.masters=defaultMasters();
+  // re-adopt employee values
+  db.employees.forEach(e=>{
+    if(e.dept&&db.masters.departments.indexOf(e.dept)<0) db.masters.departments.push(e.dept);
+    if(e.desig&&db.masters.designations.indexOf(e.desig)<0) db.masters.designations.push(e.desig);
+    if(e.empType&&db.masters.empTypes.indexOf(e.empType)<0) db.masters.empTypes.push(e.empType);
+  });
+  saveDB(); toast('Lists reset');
+}
+
+// ===== LOCK =====
+function refreshLockUI(){
+  const on=isApp&&AndroidBridge.isLockEnabled();
+  document.getElementById('lockSw').checked=on;
+  document.getElementById('lockHint').textContent=on?'ON — phone lock each open':'OFF — opens directly';
+  const pill=document.getElementById('lockPill');
+  pill.textContent=on?'Lock on':'Lock off';
+  pill.className='lockpill'+(on?' on':'');
+}
+function onLockToggle(on){
+  if(!isApp){toast('App lock works in the APK'); refreshLockUI(); return;}
+  AndroidBridge.setLockEnabled(on); refreshLockUI();
+  toast(on?'Lock enabled':'Lock disabled');
+}
+function doLockNow(){
+  if(!isApp){toast('App lock works in the APK'); return;}
+  if(!AndroidBridge.isLockEnabled()){toast('Enable the switch first'); return;}
+  AndroidBridge.lockNow();
+}
+
+// ===== DASHBOARD =====
+function complianceDueSoon(){
+  // Statutory dues within next 7 days: TDS 7th, PF/ESI 15th
+  const now=new Date(); const today=now.getDate();
+  const dues=[7,15];
+  let n=0;
+  dues.forEach(day=>{
+    const diff=day-today;
+    if(diff>=0 && diff<=7) n++;
+    // next month wrap: if today late in month, next month's 7th/15th within 7 days
+    const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+    const diffNext=(daysInMonth-today)+day;
+    if(diffNext>=0 && diffNext<=7 && diff>7) n++;
+  });
+  return n;
+}
+function renderDash(){
+  document.getElementById('sEmp').textContent=db.employees.length;
+  const {month,work,div}=payOpts();
+  let net=0;
+  db.employees.forEach(e=>{net+=calcEmp(e,presentOf(e.empId,month,work),work,div).NetPay||0;});
+  document.getElementById('sNet').textContent='₹'+Math.round(net).toLocaleString('en-IN');
+  const m=new Date().getMonth();
+  document.getElementById('sBday').textContent=db.employees.filter(e=>e.dob&&new Date(e.dob).getMonth()===m).length;
+  document.getElementById('sComp').textContent=complianceDueSoon();
+
+  const now=new Date();
+  const up=db.employees.flatMap(e=>{
+    const a=[];
+    if(e.dob){const d=new Date(e.dob); d.setFullYear(now.getFullYear()); if(d<now)d.setFullYear(now.getFullYear()+1); a.push({n:e.name,t:'Birthday',d});}
+    if(e.doj){const d=new Date(e.doj); d.setFullYear(now.getFullYear()); if(d<now)d.setFullYear(now.getFullYear()+1); a.push({n:e.name,t:'Anniversary',d});}
+    return a;
+  }).sort((a,b)=>a.d-b.d).slice(0,6);
+  document.getElementById('upList').innerHTML=up.length
+    ? up.map(u=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)">
+        <span style="font-size:13.5px"><b>${esc(u.n)}</b> <span class="mut">${u.t}</span></span>
+        <span class="pill info">${u.d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span></div>`).join('')
+    : 'Add DOB / joining date in Employees.';
+
+  document.getElementById('welcomeCard').classList.toggle('hidden',db.employees.length>0);
+
+  document.getElementById('dataInfo').innerHTML=
+    `Employees: <b>${db.employees.length}</b> · Formulas: <b>${db.formulas.length}</b> · Payroll entries: <b>${Object.keys(db.payroll).length}</b><br>`+
+    `Storage: <b>inside app</b> · Saved: ${new Date().toLocaleString('en-IN')}`;
+
+  document.getElementById('aboutBox').innerHTML=
+    `<b>Personal HRMS v1.3</b><br>com.personalhrms.app<br>`+
+    `On-device database · PDF payslip share<br>`+
+    `Mode: ${isApp?'Android APK':'Web preview'}`;
+}
+function renderAll(){renderEmp();renderPay();renderF();renderDash();renderMasters();
+  if(db.employees.length&&document.getElementById('slipEmp').value) showSlip();}
+['payMonth','workDays','divisor'].forEach(id=>document.getElementById(id).addEventListener('change',renderAll));
+
+// ===== WALKTHROUGH =====
+const WALK=[
+  {icon:'👥',title:'People, payroll & compliance',
+   body:'Personal HRMS keeps employees, monthly payroll, payslips and India HR calendar in one clean app.',
+   feats:[['👤','Employee directory & salary structure'],['₹','Payroll with LOP, PF, ESI, PT, TDS'],['📅','HR calendar & reminders']]},
+  {icon:'🔒',title:'Your data stays on your phone',
+   body:'No cloud, no server. Everything is stored inside the app — private and offline.',
+   feats:[['💾','Full backup as JSON'],['📥','Restore on any phone'],['📊','Excel / CSV export']]},
+  {icon:'📄',title:'Payslips as real PDF',
+   body:'Preview any payslip and share it as a proper PDF file on WhatsApp, Email or Drive.',
+   feats:[['✅','One tap → PDF share'],['🧮','Formulas you can edit'],['ƒ','Import / export formulas']]},
+  {icon:'⚙',title:'Simple settings',
+   body:'Optional app lock with your phone PIN/fingerprint. Replay this walkthrough anytime.',
+   feats:[['🔑','Lock only if you enable it'],['📲','WhatsApp · SMS · Email share'],['🎯','Nothing extra — just HRMS']]}
+];
+let wIdx=0;
+function startWalk(force){
+  if(!force&&localStorage.getItem(WALK_KEY)) return;
+  wIdx=0; document.getElementById('walk').classList.remove('hidden'); renderWalk();
+}
+function renderWalk(){
+  const w=WALK[wIdx];
+  document.getElementById('wIcon').textContent=w.icon;
+  document.getElementById('wTitle').textContent=w.title;
+  document.getElementById('wBody').textContent=w.body;
+  document.getElementById('wFeat').innerHTML=w.feats.map(f=>
+    `<div><span class="ic">${f[0]}</span>${f[1]}</div>`).join('');
+  document.getElementById('wDots').innerHTML=WALK.map((_,i)=>`<i class="${i===wIdx?'on':''}"></i>`).join('');
+  const btn=document.getElementById('wBtn');
+  if(wIdx===WALK.length-1){btn.textContent='Get Started';btn.className='btn wstart';}
+  else{btn.textContent='Next';btn.className='btn wnext';}
+}
+function nextWalk(){if(wIdx<WALK.length-1){wIdx++;renderWalk();}else endWalk();}
+function endWalk(){localStorage.setItem(WALK_KEY,'1');document.getElementById('walk').classList.add('hidden');}
+
+// ===== INIT — NO DUMMY DATA =====
+refreshLockUI();
+renderAll();
+startWalk(false);
+</script>
+</body>
+</html>
